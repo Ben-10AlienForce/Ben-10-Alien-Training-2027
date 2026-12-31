@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pushup Year 2027</title>
+<meta name="apple-mobile-web-app-title" content="Pushups 2027">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="A 2027 pushup challenge tracker. Log daily reps toward a goal that starts at 110 in January and rises by 10 each month to 220 in December, with Sundays as rest days. Shows a today counter, month calendar, streak and year plan.">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef0ea;--card:#fff;--ink:#17201b;--mute:#5d685f;--line:#d6dbd1;--go:#1f7a4a;--hot:#e4572e;--rest:#e3e7de;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#121613;--card:#1b211d;--ink:#eef2ec;--mute:#9aa79d;--line:#2f3832;--go:#4cc282;--hot:#ff7a50;--rest:#232a25}}
+:root[data-theme=light]{--bg:#eef0ea;--card:#fff;--ink:#17201b;--mute:#5d685f;--line:#d6dbd1;--go:#1f7a4a;--hot:#e4572e;--rest:#e3e7de}
+:root[data-theme=dark]{--bg:#121613;--card:#1b211d;--ink:#eef2ec;--mute:#9aa79d;--line:#2f3832;--go:#4cc282;--hot:#ff7a50;--rest:#232a25}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 14px 48px}
+h1,h2,.num{font-family:'Big Shoulders Display',Impact,sans-serif;margin:0;line-height:1}
+h1{font-size:40px;text-transform:uppercase}h2{font-size:26px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.mute{color:var(--mute);font-size:14px;margin:4px 0}
+button,input{font:600 16px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:1px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Pushup Year 2027</h1>
+<p class="mute">110 a day in January, +10 each month, 220 in December. Sundays off.</p>
+
+<style>
+.num{font-size:92px;font-weight:900}.num small{font-size:32px;color:var(--mute)}
+.bar{height:12px;background:var(--rest);border-radius:9px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;width:0;background:var(--hot);transition:width .25s}
+.done .bar i{background:var(--go)}.done .num{color:var(--go)}
+.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.row2{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:8px}.row2 input{min-width:0;padding:0 12px}.row2 button{padding:0 14px}
+#full{width:100%;margin-top:8px;background:var(--go);border-color:var(--go);color:var(--bg)}
+</style>
+<section class="card" id="day" aria-live="polite">
+<h2 id="dayTitle">Loading…</h2>
+<p class="mute" id="dayNote"></p>
+<div id="logger">
+<div class="num"><span id="count">0</span> <small>/ <span id="goal">110</span></small></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="row"><button data-add="10">+10</button><button data-add="20">+20</button><button data-add="25">+25</button><button data-add="50">+50</button></div>
+<form class="row2" id="form"><input id="custom" type="number" inputmode="numeric" min="1" max="2000" placeholder="Other amount" aria-label="Other amount"><button>Add</button><button type="button" id="undo">Undo</button></form>
+<button id="full">Mark day complete</button>
+</div>
+<p class="mute" id="status"></p>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats .card{padding:12px 4px}.stats b{font:900 34px 'Big Shoulders Display',Impact,sans-serif;display:block}
+.stats span{font-size:12px;color:var(--mute)}
+</style>
+<div class="stats">
+<div class="card"><b id="streak">0</b><span>day streak</span></div>
+<div class="card"><b id="days">0</b><span>days completed</span></div>
+<div class="card"><b id="total">0</b><span>total pushups</span></div>
+</div>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px}.head button{width:44px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:10px;text-align:center}
+.cal span{font-size:12px;color:var(--mute)}
+.cal button{padding:0;min-width:0;position:relative;overflow:hidden}
+.cal button.rest{background:var(--rest);color:var(--mute);border-color:transparent;font-size:12px}
+.cal button.part{box-shadow:inset 0 -5px var(--hot)}
+.cal button.ok{background:var(--go);border-color:var(--go);color:var(--bg)}
+.cal button.today{border:2px solid var(--ink)}
+.cal button.sel{outline:3px solid var(--hot)}
+</style>
+<section class="card">
+<div class="head"><button id="prev" aria-label="Previous month">‹</button><h2 id="monthTitle"></h2><button id="next" aria-label="Next month">›</button></div>
+<p class="mute" id="monthNote" style="text-align:center"></p>
+<div class="cal" id="cal"></div>
+<p class="mute">Green: goal hit. Orange line: partly done. Shaded: Sunday rest. Tap a past day to fix its log.</p>
+</section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 4px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+tr.cur td{font-weight:700;color:var(--hot)}
+</style>
+<section class="card">
+<h2>The year plan</h2>
+<table><thead><tr><th>Month</th><th>Per day</th><th>Days</th><th>Total</th><th>Done</th></tr></thead><tbody id="plan"></tbody></table>
+<p class="mute" id="yearTotal"></p>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const MONTHS='January February March April May June July August September October November December'.split(' ');
+const goalOf=m=>110+10*m;
+const len=m=>new Date(2027,m+1,0).getDate();
+const dow=(m,d)=>new Date(2027,m,d).getDay();
+const mid=m=>'m'+String(m+1).padStart(2,'0');
+const training=m=>[...Array(len(m))].filter((_,i)=>dow(m,i+1)).length;
+const now=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const defaultDay=()=>{let t=now();if(t<new Date(2027,0,1))t=new Date(2027,0,1);if(t>new Date(2027,11,31))t=new Date(2027,11,31);return{m:t.getMonth(),d:t.getDate()}};
+let sel=defaultDay(),view=sel.m,log={},history=[],ready=false,store=null,note='Loading your log…';
+const get=(m,d)=>(log[mid(m)]||{})['d'+d]||0;
+const future=(m,d)=>new Date(2027,m,d)>now();
+
+function set(m,d,n){
+  const k=mid(m);log[k]={...log[k],['d'+d]:n};render();store&&store(k);
+}
+function add(n){
+  if(!ready)return;const{m,d}=sel,old=get(m,d),v=Math.max(0,Math.min(5000,old+n));
+  history.push({m,d,old});set(m,d,v);
+}
+
+function render(){
+  const{m,d}=sel,g=goalOf(m),n=get(m,d),rest=!dow(m,d),fut=future(m,d),t=now();
+  const date=new Date(2027,m,d),isToday=+date===+t;
+  $('dayTitle').textContent=(isToday?'Today · ':'')+date.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  $('dayNote').textContent=rest?'Rest day. No pushups required, and your streak is safe.':
+    fut?(t<new Date(2027,0,1)?'The challenge starts January 1, 2027. Goal: '+g+'.':'Upcoming. Goal: '+g+'.'):
+    n>=g?'Goal hit. Nice work.':(g-n)+' to go.';
+  $('logger').hidden=rest;
+  $('count').textContent=n;$('goal').textContent=g;
+  $('fill').style.width=Math.min(100,n/g*100)+'%';
+  $('day').classList.toggle('done',n>=g);
+  document.querySelectorAll('#logger button,#logger input').forEach(e=>e.disabled=!ready||fut);
+  $('undo').disabled=!history.length;$('full').disabled=!ready||fut||n>=g;
+  $('status').textContent=note;
+
+  let total=0,done=0,streak=0,run=0;
+  for(let i=0;i<12;i++)for(let j=1;j<=len(i);j++){
+    const c=get(i,j);total+=c;const hit=dow(i,j)&&c>=goalOf(i);if(hit)done++;
+    const dt=new Date(2027,i,j);
+    if(dt<=t&&dow(i,j)){if(hit)run++;else if(+dt!==+t)run=0;}
+  }
+  streak=run;
+  $('streak').textContent=streak;$('days').textContent=done;$('total').textContent=total.toLocaleString();
+
+  $('monthTitle').textContent=MONTHS[view]+' 2027';
+  const hits=m2=>[...Array(len(m2))].filter((_,i)=>dow(m2,i+1)&&get(m2,i+1)>=goalOf(m2)).length;
+  $('monthNote').textContent=goalOf(view)+' a day · '+hits(view)+' of '+training(view)+' days done';
+  $('prev').disabled=view===0;$('next').disabled=view===11;
+  const cal=$('cal');cal.textContent='';
+  ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(x=>{const s=document.createElement('span');s.textContent=x;cal.append(s)});
+  for(let i=0;i<dow(view,1);i++)cal.append(document.createElement('span'));
+  for(let j=1;j<=len(view);j++){
+    const b=document.createElement('button'),c=get(view,j),r=!dow(view,j);
+    b.textContent=r?j+' rest':j;
+    b.className=[r?'rest':c>=goalOf(view)?'ok':c?'part':'',+new Date(2027,view,j)===+t?'today':'',view===m&&j===d?'sel':''].join(' ');
+    b.setAttribute('aria-label',MONTHS[view]+' '+j+(r?', rest day':', '+c+' of '+goalOf(view)));
+    b.onclick=()=>{sel={m:view,d:j};history=[];render();$('day').scrollIntoView({behavior:'smooth',block:'nearest'})};
+    cal.append(b);
+  }
+  $('plan').innerHTML=MONTHS.map((x,i)=>`<tr class="${i===view?'cur':''}"><td>${x}</td><td>${goalOf(i)}</td><td>${training(i)}</td><td>${(goalOf(i)*training(i)).toLocaleString()}</td><td>${hits(i)}</td></tr>`).join('');
+  $('yearTotal').textContent='Full year: '+MONTHS.reduce((s,_,i)=>s+training(i),0)+' training days, '+MONTHS.reduce((s,_,i)=>s+goalOf(i)*training(i),0).toLocaleString()+' pushups.';
+}
+
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>add(+b.dataset.add));
+$('form').onsubmit=e=>{e.preventDefault();const n=Math.floor(+$('custom').value);if(n>0){add(n);$('custom').value=''}};
+$('full').onclick=()=>add(goalOf(sel.m)-get(sel.m,sel.d));
+$('undo').onclick=()=>{const h=history.pop();if(h){sel={m:h.m,d:h.d};view=h.m;set(h.m,h.d,h.old)}};
+$('prev').onclick=()=>{view--;render()};$('next').onclick=()=>{view++;render()};
+
+function useLocal(why){
+  try{log=JSON.parse(localStorage.getItem('pushups2027'))||{}}catch(e){}
+  store=()=>{try{localStorage.setItem('pushups2027',JSON.stringify(log))}catch(e){note='Could not save on this device.';render()}};
+  ready=true;note=why;render();
+}
+async function start(){
+  render();
+  let db=null,uid=null;
+  try{if(window.claude?.use){db=await claude.use('db');const u=await claude.use('user');uid=u&&await u.id()}}catch(e){}
+  if(!db||!uid)return useLocal('Saved in this browser only.');
+  const col='data/users/'+uid,dirty=new Set(),busy=new Set();
+  async function flush(k){
+    if(busy.has(k))return;busy.add(k);
+    try{while(dirty.has(k)){dirty.delete(k);await db.doc(col+'/'+k).set({...log[k]})}note='Saved to your account.'}
+    catch(e){dirty.add(k);note='Not saved. Check your connection; the next tap retries.'}
+    busy.delete(k);render();
+  }
+  const timer=setTimeout(()=>{note='Still loading. Logging unlocks once your saved log arrives.';render()},10000);
+  db.collection(col).onSnapshot(s=>{
+    if(!ready&&s.metadata?.fromCache)return;
+    clearTimeout(timer);
+    s.docs.forEach(x=>{if(!dirty.has(x.id)&&!busy.has(x.id))log[x.id]={...x.data()}});
+    store=k=>{dirty.add(k);note='Saving…';render();[...dirty].forEach(flush)};
+    if(!ready){ready=true;note='Your log is private and saved to your account.'}
+    render();
+  },()=>{clearTimeout(timer);note='Could not load your log. Reopen the page to try again.';render()});
+}
+window.claude?.hot?.snapshot?.(()=>({sel,view,c:$('custom').value}));
+const boot=s=>{if(s&&s.sel){sel=s.sel;view=s.view;$('custom').value=s.c||''}start()};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+let lastDay=now().getTime();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&now().getTime()!==lastDay){lastDay=now().getTime();sel=defaultDay();view=sel.m;history=[];render()}});
+</script>
+</body>
+</html>
